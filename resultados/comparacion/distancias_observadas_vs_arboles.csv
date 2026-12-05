@@ -1,0 +1,11 @@
+especie_1,especie_2,p_observada,NJ,UPGMA
+Homo sapiens,Pan troglodytes,0.086900130,0.086900130,0.086900130
+Homo sapiens,Gorilla gorilla,0.108949416,0.106274319,0.104734112
+Homo sapiens,Pongo pygmaeus,0.144617380,0.147940985,0.146346736
+Homo sapiens,Hylobates lar,0.149156939,0.151183528,0.150453956
+Pan troglodytes,Gorilla gorilla,0.100518807,0.103193904,0.104734112
+Pan troglodytes,Pongo pygmaeus,0.143320363,0.144860571,0.146346736
+Pan troglodytes,Hylobates lar,0.154993515,0.148103113,0.150453956
+Gorilla gorilla,Pongo pygmaeus,0.151102464,0.146238651,0.146346736
+Gorilla gorilla,Hylobates lar,0.144617380,0.149481193,0.150453956
+Pongo pygmaeus,Hylobates lar,0.153047990,0.153047990,0.150453956

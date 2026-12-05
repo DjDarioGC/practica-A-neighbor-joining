@@ -1,0 +1,145 @@
+{
+  "matriz_pequena": {
+    "ok": true,
+    "newick": "(C:4.000000,D:4.000000,(A:2.000000,B:3.000000):3.000000);",
+    "r_i_paso1": [
+      23.0,
+      25.0,
+      27.0,
+      27.0
+    ],
+    "Q_AB_paso1": -38.0,
+    "Q_CD_paso1": -38.0,
+    "dif_max_ramas": 0.0
+  },
+  "cuarteto_ramas_largas": {
+    "NJ": [
+      [
+        "C",
+        "D"
+      ]
+    ],
+    "UPGMA": [
+      [
+        "B",
+        "D"
+      ]
+    ],
+    "real": [
+      [
+        "A",
+        "B"
+      ]
+    ],
+    "NJ_correcto": true,
+    "UPGMA_correcto": false
+  },
+  "aditivas": {
+    "n_arboles": 200,
+    "taxones": "4-12",
+    "semilla": 2026,
+    "fallos": 0,
+    "dif_max_ramas": 4.440892098500626e-16,
+    "dif_max_distancias": 1.3322676295501878e-15
+  },
+  "biopython_aleatorias": {
+    "n_matrices": 200,
+    "taxones": "5-10",
+    "topologias_distintas": 0,
+    "dif_max_ramas": 5.551115123125783e-16,
+    "dif_max_distancias": 1.3322676295501878e-15,
+    "matrices_con_rama_negativa": 0
+  },
+  "cox1": {
+    "nj_vs_biopython": {
+      "misma_topologia": true,
+      "dif_max_ramas": 1.734723475976807e-17,
+      "dif_max_distancias_hojas": 2.7755575615628914e-17
+    },
+    "upgma_docente_vs_upgma_propio": {
+      "misma_topologia": true,
+      "dif_max_ramas": 2.500000016031345e-10
+    },
+    "topologia_sin_raiz_NJ_igual_UPGMA": true,
+    "biparticiones_NJ": [
+      [
+        "Homo_sapiens",
+        "Pan_troglodytes"
+      ],
+      [
+        "Hylobates_lar",
+        "Pongo_pygmaeus"
+      ]
+    ],
+    "biparticiones_UPGMA": [
+      [
+        "Homo_sapiens",
+        "Pan_troglodytes"
+      ],
+      [
+        "Hylobates_lar",
+        "Pongo_pygmaeus"
+      ]
+    ],
+    "ajuste": {
+      "NJ_propio": {
+        "SCR": 0.00012662894060223135,
+        "RECM": 0.00355849603909055,
+        "max_abs": 0.00689040195833332,
+        "media_abs": 0.0028858624499999916
+      },
+      "UPGMA_docente": {
+        "SCR": 0.00013338861938499196,
+        "RECM": 0.0036522406736822803,
+        "max_abs": 0.00583657600000001,
+        "media_abs": 0.003220925200000001
+      }
+    },
+    "longitud_total": {
+      "NJ": 0.32028210137499996,
+      "UPGMA": 0.31944444499999997
+    },
+    "reloj": {
+      "UPGMA_profundidad_hojas": {
+        "Homo_sapiens": 0.075226978,
+        "Pan_troglodytes": 0.075226978,
+        "Gorilla_gorilla": 0.075226978,
+        "Pongo_pygmaeus": 0.075226978,
+        "Hylobates_lar": 0.075226978
+      },
+      "NJ_punto_medio_extremos": [
+        "Pongo_pygmaeus",
+        "Hylobates_lar"
+      ],
+      "NJ_punto_medio_profundidades": {
+        "Pongo_pygmaeus": 0.076523995,
+        "Gorilla_gorilla": 0.07295719816666665,
+        "Homo_sapiens": 0.07465953279166665,
+        "Pan_troglodytes": 0.07157911804166667,
+        "Hylobates_lar": 0.076523995
+      },
+      "NJ_rango": 0.00494487695833333,
+      "NJ_cv_porcentaje": 2.626454837046247,
+      "altura_raiz_UPGMA": 0.075226978
+    },
+    "aditividad_max_desviacion": 0.05932203375987503,
+    "ultrametricidad_max_desviacion": 0.07738094713605434,
+    "jukes_cantor": {
+      "NJ_misma_topologia": true,
+      "UPGMA_misma_topologia": true,
+      "p_maximo": 0.154993515,
+      "d_JC_maximo": 0.17362567641334342
+    },
+    "codones": {
+      "diferencias_codon_1_2_3": [
+        242,
+        42,
+        1778
+      ],
+      "total": 2062,
+      "fraccion_tercera_posicion": 0.8622696411251213,
+      "posiciones_comparables_totales": 15420
+    }
+  },
+  "newick_NJ": "(Gorilla_gorilla:0.052285992125,(Pongo_pygmaeus:0.074902723833,Hylobates_lar:0.078145266167):0.019049934875,(Homo_sapiens:0.044990272375,Pan_troglodytes:0.041909857625):0.008998054375);"
+}

@@ -1,0 +1,70 @@
+\newcommand{\tablaDatos}{%
+\begin{tabular}{@{}llcrcccc@{}}\toprule
+Especie & Acceso GenBank & Abr. & CDS (nt) & Hs & Pt & Gg & Pp \\ \midrule
+\textit{H. sapiens} & NC\_012920.1 & Hs & 1542 &  &  &  &  \\
+\textit{P. troglodytes} & NC\_001643.1 & Pt & 1542 & 0{,}0869 &  &  &  \\
+\textit{G. gorilla} & NC\_001645.1 & Gg & 1551 & 0{,}1089 & 0{,}1005 &  &  \\
+\textit{P. pygmaeus} & NC\_001646.1 & Pp & 1551 & 0{,}1446 & 0{,}1433 & 0{,}1511 &  \\
+\textit{H. lar} & NC\_002082.1 & Hl & 1542 & 0{,}1492 & 0{,}1550 & 0{,}1446 & 0{,}1530 \\
+\bottomrule\end{tabular}}
+\newcommand{\tablaQ}{%
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & Hs & Pt & Gg & Pp \\ \midrule
+Pt & $-$0{,}7147 &  &  &  \\
+Gg & $-$0{,}6680 & $-$0{,}6894 &  &  \\
+Pp & $-$0{,}6479 & $-$0{,}6479 & $-$0{,}6440 &  \\
+Hl & $-$0{,}6440 & $-$0{,}6226 & $-$0{,}6732 & \textbf{$-$0{,}7348} \\
+\bottomrule\end{tabular}}
+\newcommand{\tablaFusiones}{%
+\begin{tabular}{@{}cllrcllr@{}}\toprule
+ & \multicolumn{3}{c}{NJ propio} & & \multicolumn{3}{c}{UPGMA docente} \\
+\cmidrule(lr){2-4}\cmidrule(l){6-8}
+Paso & Unión & $Q_{\min}$ & Ramas nuevas && Unión & $d$ & $d/2$ \\ \midrule
+1 & Pp + Hl & $-$0{,}7348 & 0{,}0749; 0{,}0781 && Hs + Pt & 0{,}0869 & 0{,}0435 \\
+2 & Hs + Pt & $-$0{,}3525 & 0{,}0450; 0{,}0419 && \{Hs,\,Pt\} + Gg & 0{,}1047 & 0{,}0524 \\
+3 & unión final de Gg, \{Pp,\,Hl\}, \{Hs,\,Pt\} & --- & 0{,}0523; 0{,}0190; 0{,}0090 && \{Hs,\,Pt,\,Gg\} + Pp & 0{,}1463 & 0{,}0732 \\
+4 &  &  &  && \{Hs,\,Pt,\,Gg,\,Pp\} + Hl & 0{,}1505 & 0{,}0752 \\
+\bottomrule\end{tabular}}
+\newcommand{\tablaRamas}{%
+\begin{tabular}{@{}lrrr@{}}\toprule
+Arista (grupo que separa) & NJ & UPGMA & UPGMA $-$ NJ \\ \midrule
+\textit{H. sapiens} & 0{,}0450 & 0{,}0435 & $-$0{,}0015 \\
+\textit{P. troglodytes} & 0{,}0419 & 0{,}0435 & 0{,}0015 \\
+\textit{G. gorilla} & 0{,}0523 & 0{,}0524 & 0{,}0001 \\
+\textit{P. pygmaeus} & 0{,}0749 & 0{,}0732 & $-$0{,}0017 \\
+\textit{H. lar} & 0{,}0781 & 0{,}0773 & $-$0{,}0009 \\
+\{H. sapiens,\,P. troglodytes\} & 0{,}0090 & 0{,}0089 & $-$0{,}0001 \\
+\{P. pygmaeus,\,H. lar\} & 0{,}0190 & 0{,}0208 & 0{,}0018 \\
+\midrule
+Longitud total & 0{,}3203 & 0{,}3194 & $-$0{,}0008 \\
+\bottomrule\end{tabular}}
+\newcommand{\tablaAjuste}{%
+\begin{tabular}{@{}lrrc@{}}\toprule
+Árbol & SCR ($\times10^{-6}$) & Residuo máx. & Parám.\\ \midrule
+NJ propio & 126{,}6 & 0{,}0069 & 7 \\
+UPGMA docente & 133{,}4 & 0{,}0058 & 4 \\
+\bottomrule\end{tabular}}
+\newcommand{\cifraDifBiopython}{2{,}8\times10^{-17}}
+\newcommand{\cifraDifAditivas}{4\times10^{-16}}
+\newcommand{\cifraDifRuidosas}{6\times10^{-16}}
+\newcommand{\cifraDifUPGMA}{3\times10^{-10}}
+\newcommand{\cifraRvalores}{0{,}490; 0{,}486; 0{,}505; 0{,}592; 0{,}602}
+\newcommand{\cifraLongNJ}{0{,}3203}
+\newcommand{\cifraLongUP}{0{,}3194}
+\newcommand{\cifraSCRnj}{126{,}6}
+\newcommand{\cifraSCRup}{133{,}4}
+\newcommand{\cifraNarboles}{200}
+\newcommand{\cifraNmatrices}{200}
+\newcommand{\cifraColumnas}{1560}
+\newcommand{\cifraRangoPM}{0{,}0049}
+\newcommand{\cifraProfMin}{0{,}0716}
+\newcommand{\cifraProfMax}{0{,}0765}
+\newcommand{\cifraCVPM}{2{,}6}
+\newcommand{\cifraAlturaUPGMA}{0{,}0752}
+\newcommand{\cifraUltrametrica}{7{,}7}
+\newcommand{\cifraAditividad}{5{,}9}
+\newcommand{\cifraTercera}{86}
+\newcommand{\cifraDifTotal}{2062}
+\newcommand{\cifraDifTercera}{1778}
+\newcommand{\cifraDJC}{0{,}174}
+\newcommand{\cifraPmax}{0{,}155}

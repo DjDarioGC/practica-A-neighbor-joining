@@ -1,0 +1,49 @@
+=== Paso 1 (n = 5 nodos activos) ===
+Nodos: Homo sapiens, Pan troglodytes, Gorilla gorilla, Pongo pygmaeus, Hylobates lar
+Matriz de distancias D:
+  Homo sapiens      0.000000   0.086900   0.108949   0.144617   0.149157
+  Pan troglodytes   0.086900   0.000000   0.100519   0.143320   0.154994
+  Gorilla gorilla   0.108949   0.100519   0.000000   0.151102   0.144617
+  Pongo pygmaeus    0.144617   0.143320   0.151102   0.000000   0.153048
+  Hylobates lar     0.149157   0.154994   0.144617   0.153048   0.000000
+Sumas r_i: 0.489624, 0.485733, 0.505188, 0.592088, 0.601816
+Matriz Q = (n-2)·d(i,j) - r_i - r_j:
+  Homo sapiens          ·     -0.714656  -0.667964  -0.647860  -0.643969
+  Pan troglodytes  -0.714656       ·     -0.689364  -0.647860  -0.622568
+  Gorilla gorilla  -0.667964  -0.689364       ·     -0.643969  -0.673152
+  Pongo pygmaeus   -0.647860  -0.647860  -0.643969       ·     -0.734760
+  Hylobates lar    -0.643969  -0.622568  -0.673152  -0.734760       ·   
+Par elegido: Pongo pygmaeus + Hylobates lar   (Q mínimo = -0.734760051, d = 0.153047990)
+  rama Pongo pygmaeus   = 0.074902724
+  rama Hylobates lar    = 0.078145266
+Nuevo nodo N1: d(N1,Homo sapiens) = 0.070363164, d(N1,Pan troglodytes) = 0.072632944, d(N1,Gorilla gorilla) = 0.071335927
+
+=== Paso 2 (n = 4 nodos activos) ===
+Nodos: Homo sapiens, Pan troglodytes, Gorilla gorilla, N1
+Matriz de distancias D:
+  Homo sapiens      0.000000   0.086900   0.108949   0.070363
+  Pan troglodytes   0.086900   0.000000   0.100519   0.072633
+  Gorilla gorilla   0.108949   0.100519   0.000000   0.071336
+  N1                0.070363   0.072633   0.071336   0.000000
+Sumas r_i: 0.266213, 0.260052, 0.280804, 0.214332
+Matriz Q = (n-2)·d(i,j) - r_i - r_j:
+  Homo sapiens          ·     -0.352464  -0.329118  -0.339818
+  Pan troglodytes  -0.352464       ·     -0.339818  -0.329118
+  Gorilla gorilla  -0.329118  -0.339818       ·     -0.352464
+  N1               -0.339818  -0.329118  -0.352464       ·   
+Par elegido: Homo sapiens + Pan troglodytes   (Q mínimo = -0.352464331, d = 0.086900130)
+  Empate numérico entre: Homo sapiens+Pan troglodytes; Gorilla gorilla+N1 (con n = 4 los pares complementarios tienen el mismo Q; dan el mismo árbol sin raíz).
+  rama Homo sapiens     = 0.044990272
+  rama Pan troglodytes  = 0.041909858
+Nuevo nodo N2: d(N2,Gorilla gorilla) = 0.061284047, d(N2,N1) = 0.028047989
+
+=== Paso 3 (n = 3 nodos activos) ===
+Nodos: Gorilla gorilla, N1, N2
+Matriz de distancias D:
+  Gorilla gorilla   0.000000   0.071336   0.061284
+  N1                0.071336   0.000000   0.028048
+  N2                0.061284   0.028048   0.000000
+Unión final (3 nodos): L(x) = (d(x,y) + d(x,z) - d(y,z)) / 2
+  rama Gorilla gorilla  = 0.052285992
+  rama N1               = 0.019049935
+  rama N2               = 0.008998054

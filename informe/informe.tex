@@ -1,0 +1,188 @@
+% Informe Práctica A - Reconstrucción filogenética (NJ propio frente a UPGMA)
+% Compilar:  cd informe && pdflatex informe.tex && pdflatex informe.tex
+% Las tablas y cifras salen de ../resultados/cifras.tex (generado por verificar_y_comparar.py).
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\babelprovide[import,main]{spanish}
+\addto\captionsspanish{\renewcommand{\tablename}{Tabla}\renewcommand{\figurename}{Figura}\renewcommand{\refname}{Referencias}}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{microtype}
+\usepackage[a4paper,top=1.55cm,bottom=1.5cm,left=1.8cm,right=1.8cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage[colorlinks=true,urlcolor=azul,linkcolor=azul,citecolor=azul]{hyperref}
+
+\makeatletter\renewcommand\normalsize{\@setfontsize\normalsize{10.5}{12.7}}\makeatother
+\normalsize
+\definecolor{azul}{HTML}{1F3A5F}
+\titleformat{\section}{\sffamily\bfseries\color{azul}\normalsize}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\setlist{nosep,leftmargin=1.2em,itemsep=1.5pt}
+\setlength{\parskip}{2.5pt}
+\emergencystretch=2em
+\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.08}
+\newcommand{\arch}[1]{\texttt{\detokenize{#1}}}
+
+
+\input{repositorio.tex}
+\input{../resultados/cifras.tex}
+
+\begin{document}
+\pagestyle{plain}
+
+\begin{center}
+{\footnotesize\sffamily Universidad de Las Palmas de Gran Canaria · Grado en Ciencia e Ingeniería de Datos · Bioinformática · Curso 2026--2027}\\[3pt]
+{\sffamily\bfseries\Large\color{azul} Práctica A: reconstrucción filogenética}\\[1pt]
+{\sffamily\large Neighbor-Joining propio frente a UPGMA con el gen COX1 de cinco primates}\\[3pt]
+Darío José Iglesias San José · Repositorio:\ \expandafter\url\expandafter{\repourl}
+\end{center}
+
+\section{Objetivo y datos}
+Se implementa desde cero el método Neighbor-Joining (NJ) \cite{nj,sk}, se verifica y se compara con el UPGMA \cite{sm} del código docente \cite{docente} aplicando ambos a la \emph{misma} matriz de distancias $p$ del gen mitocondrial COX1 de cinco primates (Tabla~\ref{t:datos}). Los dos scripts del profesor se han ejecutado sin modificarlos; el NJ, las pruebas, la comparación y las figuras son código propio (sección~\ref{s:sw}).
+
+\begin{table}[H]
+\centering\small
+\caption{Registros RefSeq, longitud de la CDS de COX1 y matriz de distancias $p$ (triángulo inferior) calculada por \arch{procesar_datos.py}.}\label{t:datos}
+\tablaDatos
+\end{table}
+
+\section{Revisión del código proporcionado}
+\begin{itemize}
+\item \textbf{Extracción y validación de COX1} (\arch{procesar_datos.py}, l.\,11--21). Lee cada GenBank con \texttt{SeqIO.read}, comprueba accesión y organismo, selecciona la única CDS del gen COX1/COI/MT-CO1 y exige solo A, C, G, T, longitud múltiplo de 3 y ausencia de codones de parada internos con el código genético mitocondrial de vertebrados (código 2 de NCBI). Las CDS miden 1542~nt, salvo gorila y orangután (1551~nt); no se ha investigado el origen de esos 9~nt adicionales.
+\item \textbf{Alineamiento} (l.\,25--48). Alineamiento global por pares de cada secuencia contra la humana (\texttt{PairwiseAligner}: acierto $+2$, fallo $-1$, apertura de hueco $-6$, extensión $-0{,}5$); las inserciones respecto a la humana se reúnen en columnas comunes. Es un alineamiento anclado a una referencia, no un alineamiento múltiple completo, razonable para secuencias tan parecidas. Resultan \cifraColumnas{} columnas: 1542 más 18 de inserción (9 solo en gorila y 9 solo en orangután), que nunca son comparables entre dos secuencias.
+\item \textbf{Distancia $p$} (l.\,49--61). $p$ = diferencias / posiciones comparables, contando solo columnas con A/C/G/T en ambas secuencias; las diez distancias usan, por tanto, 1542 posiciones (suman \cifraDifTotal{} diferencias) y no corrigen sustituciones múltiples.
+\item \textbf{Bucle UPGMA} (l.\,63--72). En cada iteración se elige la pareja de grupos con menor distancia (l.\,66; desempate por nombre), se fija la altura del nodo nuevo en $d/2$, la distancia del nuevo grupo al resto es la media ponderada por el número de especies de cada grupo (l.\,67) y la longitud de cada rama es la altura del padre menos la del hijo (l.\,69). La l.\,77 comprueba que todas las hojas equidistan de la raíz. Con COX1 hace cuatro fusiones (Tabla~\ref{t:fusiones}).
+\item \textbf{Visualización} (\arch{generar_animacion.py}). Lee \arch{resultados.json} y \arch{arbol-upgma.nwk} y, con NumPy, Matplotlib, Pillow y Biopython, dibuja las secuencias, una ventana del alineamiento, la matriz con la pareja resaltada en cada fusión y el árbol final, y compone \arch{construccion-upgma.gif}.
+\end{itemize}
+Ambos scripts se volvieron a ejecutar y reprodujeron los resultados previos (el GIF es idéntico byte a byte). \texttt{tostring\_rgb} está obsoleto en versiones recientes de Matplotlib, pero el propio script trae una alternativa y no impide la ejecución.
+
+\section{Algoritmo NJ desarrollado}
+\arch{neighbor_joining.py} lee la matriz del script docente y la valida: cuadrada, etiquetas únicas, valores finitos, diagonal nula, simétrica y no negativa con tolerancia $10^{-8}$ (el CSV está redondeado a nueve decimales) y al menos tres taxones. Con $n$ nodos activos, cada iteración calcula
+\begin{align*}
+r_i&=\sum_j d_{ij}, & Q_{ij}&=(n-2)\,d_{ij}-r_i-r_j, & d_{uk}&=\frac{d_{ik}+d_{jk}-d_{ij}}{2},\\[2pt]
+\delta_{iu}&=\frac{d_{ij}}{2}+\frac{r_i-r_j}{2(n-2)}, & \delta_{ju}&=d_{ij}-\delta_{iu},
+\end{align*}
+donde $(i,j)$ es el par de menor $Q$, $u$ el nodo que lo sustituye y $\delta$ las dos ramas nuevas. Con tres nodos restantes, $\delta_x=(d_{xy}+d_{xz}-d_{yz})/2$ cierra el árbol. NJ reconstruye exactamente cualquier matriz aditiva \cite{sk,gs}, lo que se usa en la validación. Decisiones de implementación: (i) los empates de $Q$ (diferencia $<10^{-12}$) se resuelven por orden de matriz; con $n=4$ los pares complementarios tienen siempre el mismo $Q$ y dan el mismo árbol sin raíz, como en el paso~2 (Hs+Pt frente a Gg+N1); (ii) las ramas negativas, posibles si la matriz no es aditiva, no se truncan (no aparecen en COX1); (iii) cada iteración (matriz, $r_i$, $Q$, par elegido, ramas y nuevas distancias) se registra en \arch{iteraciones-nj.json}, \arch{iteraciones-nj.txt} y \arch{matriz-Q-paso-k.csv}; (iv) el árbol se exporta a Newick y se dibuja sin raíz con longitudes a escala (Fig.~\ref{f:arboles}a).
+
+\begin{table}[H]
+\centering\small
+\caption{Matriz $Q$ del paso~1 de NJ (negrita: mínimo, $Q_{\mathrm{Pp,Hl}}$). Sumas $r_i$ (Hs, Pt, Gg, Pp, Hl): \cifraRvalores.}\label{t:q}
+\tablaQ
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Fusiones sucesivas. Abreviaturas como en la Tabla~\ref{t:datos}; $\{\cdot\}$ = grupo ya unido; N1 = \{Pp, Hl\}, N2 = \{Hs, Pt\}. En el paso~2 de NJ hay un empate exacto con Gg + N1 (mismo árbol sin raíz). UPGMA: $d$ = distancia entre grupos, $d/2$ = altura del nodo.}\label{t:fusiones}
+\tablaFusiones
+\end{table}
+
+\section{Validación}
+\begin{itemize}
+\item \textbf{Matriz pequeña con resultado conocido.} $d_{AB}=5$, $d_{AC}=d_{AD}=9$, $d_{BC}=d_{BD}=10$, $d_{CD}=8$, construida desde un árbol de ramas $A=2$, $B=3$, $C=D=4$ y arista interna 3. A mano: $r=(23,25,27,27)$, $Q_{AB}=2\cdot5-23-25=-38=Q_{CD}$ (empate estructural), $\delta_A=5/2+(23-25)/4=2$ y $\delta_B=3$. El programa devuelve \texttt{(C:4,D:4,(A:2,B:3):3);}, que reproduce exactamente las seis distancias.
+\item \textbf{Pruebas masivas.} \cifraNarboles{} árboles aditivos aleatorios (4--12 taxones): topología y ramas recuperadas exactamente (error máximo $\cifraDifAditivas$). \cifraNmatrices{} matrices ruidosas no aditivas (5--10 taxones): misma topología que \texttt{DistanceTreeConstructor.nj} de Biopython en todas, con diferencias de rama $\le\cifraDifRuidosas$.
+\item \textbf{COX1 frente a Biopython.} Las topologías sin raíz coinciden (se comparan las biparticiones, de modo que no importan el orden de las ramas ni la raíz con que cada Newick represente el mismo árbol) y las longitudes de las siete aristas y las diez distancias entre hojas coinciden hasta $\cifraDifBiopython$.
+\item \textbf{UPGMA docente.} Se audita con un UPGMA ponderado propio (diferencia máxima en ramas $\cifraDifUPGMA$, por el redondeo del CSV) y, en los tests, con el enlace medio de SciPy. No se usa \texttt{upgma} de Biopython porque promedia con pesos iguales (WPGMA).
+\item \textbf{Tests automáticos} (\texttt{pytest}, carpeta \arch{tests/}): rechazo de matrices no cuadradas, asimétricas, con diagonal no nula, negativas o con NaN/infinito, tolerancia numérica, invarianza ante permutar las especies, ida y vuelta de Newick y ramas negativas conservadas.
+\end{itemize}
+
+\section{Resultados}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../figuras/fig1_arboles.pdf}
+\caption{Árboles de COX1 con las mismas distancias $p$ (la barra indica 0,02; abreviaturas de especie en cursiva). (a)~NJ propio, sin raíz. (b)~El mismo árbol enraizado en el punto medio del camino más largo (Pp--Hl). (c)~UPGMA del código docente, enraizado por construcción (todas las hojas a 0,0752 de la raíz).}\label{f:arboles}
+\end{figure}
+
+NJ devuelve el árbol sin raíz $((\mathrm{Hs},\mathrm{Pt}),\mathrm{Gg},(\mathrm{Pp},\mathrm{Hl}))$: dos agrupaciones, \{Hs, Pt\} y \{Pp, Hl\}, y Gg en la arista que las une. Su Newick está en \arch{resultados/nj/arbol-nj.nwk}.
+
+\section{Comparación NJ--UPGMA con las mismas distancias}
+\begin{table}[H]
+\centering\small
+\caption{Resumen de la comparación (matriz de la Tabla~\ref{t:datos}; detalle en las Tablas~\ref{t:fusiones}, \ref{t:ramas} y \ref{t:ajuste}).}\label{t:resumen}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}p{6.6cm}p{6.6cm}@{}}\toprule
+ & NJ propio & UPGMA docente \\ \midrule
+Criterio de unión & menor $Q$ (descuenta la divergencia total $r_i$) & menor distancia $d$ entre grupos \\
+Primera fusión & Pp + Hl & Hs + Pt \\
+Agrupaciones & \{Hs, Pt\} y \{Pp, Hl\}, con Gg entre ambas & las mismas \\
+Topología sin raíz & $((\mathrm{Hs},\mathrm{Pt}),\mathrm{Gg},(\mathrm{Pp},\mathrm{Hl}))$ & idéntica \\
+Longitud de ramas & libres: siete aristas, total \cifraLongNJ & $d/2$ menos la altura del hijo: hojas equidistantes; total \cifraLongUP{} sin raíz \\
+Raíz & ninguna (el punto medio es un criterio añadido) & Hl frente al resto, a \cifraAlturaUPGMA{} de las hojas \\
+Supuesto evolutivo & distancias aditivas & reloj molecular (matriz ultramétrica) \\
+Ajuste a la matriz (SCR) & \cifraSCRnj$\times10^{-6}$ & \cifraSCRup$\times10^{-6}$ \\
+\bottomrule\end{tabular}
+\end{table}
+\textbf{Agrupaciones y topología.} Los dos métodos recuperan la misma topología sin raíz, con las mismas siete aristas (Tabla~\ref{t:ramas}). Cambia el orden de fusión (Tabla~\ref{t:fusiones}): UPGMA une primero Hs+Pt, la pareja de menor $d$; NJ une primero Pp+Hl porque $Q$ resta la divergencia total de cada taxón: Pp y Hl son los más divergentes ($r=\cifraRvalores$ para Hs, Pt, Gg, Pp, Hl), así que, descontada su divergencia general, son los más próximos (Tabla~\ref{t:q}, paso~1).
+
+
+
+\textbf{Raíz.} UPGMA devuelve un árbol enraizado: la raíz (altura \cifraAlturaUPGMA) separa Hl del resto. NJ devuelve un árbol sin raíz, sin dirección temporal; para compararlo hay que enraizarlo con un criterio externo. Con el punto medio, la raíz cae en la rama de Hl y la topología enraizada es la de UPGMA (Fig.~\ref{f:arboles}b,c), pero ese criterio supone a su vez tasas parecidas.
+
+
+
+\textbf{Reloj molecular.} UPGMA supone que todos los linajes acumulan sustituciones al mismo ritmo: la matriz sería ultramétrica, todas las hojas equidistarían de la raíz y $d/2$ sería la altura del ancestro. NJ solo exige que las distancias sean aditivas sobre un árbol, de modo que cada rama tiene su longitud y puede haber linajes más rápidos. En COX1 el reloj se cumple de forma aproximada, no exacta: en algún triple las dos distancias mayores difieren hasta un \cifraUltrametrica\,\% (condición ultramétrica; la de aditividad de cuatro puntos se desvía hasta un \cifraAditividad\,\%) y, con el árbol NJ enraizado en el punto medio, las distancias raíz--hoja van de \cifraProfMin{} a \cifraProfMax{} (CV \cifraCVPM\,\%).
+
+\textbf{Longitudes y ajuste.} Las aristas difieren como mucho en 0,0018. UPGMA impone $d/2$ a ambos lados de cada fusión (Hs y Pt: 0,0435 cada una); NJ permite longitudes distintas (0,0450 y 0,0419); la arista interna \{Pp, Hl\} mide 0,0190 en NJ y 0,0208 en UPGMA. Ambos árboles reproducen la matriz con un ajuste casi equivalente (Tabla~\ref{t:ajuste}, Fig.~\ref{f:res}): NJ no optimiza el ajuste por mínimos cuadrados, así que tener más parámetros libres no garantiza menor error.
+
+\begin{center}
+\begin{minipage}[c]{0.545\textwidth}
+\centering\small
+\captionof{table}{Longitud de las aristas del árbol sin raíz (UPGMA: suma de sus dos aristas de la raíz para Hl).}\label{t:ramas}
+\tablaRamas
+\par\vspace{5pt}
+\captionof{table}{Ajuste a las diez distancias observadas (SCR: suma de cuadrados de residuos; Parám.: longitudes libres).}\label{t:ajuste}
+\tablaAjuste
+\end{minipage}\hfill
+\begin{minipage}[c]{0.435\textwidth}
+\centering
+\includegraphics[width=\textwidth]{../figuras/fig2_residuos.pdf}
+\captionof{figure}{Residuo (distancia en el árbol $-$ $p$ observada) por par de especies.}\label{f:res}
+\end{minipage}
+\end{center}
+
+\textbf{Cuándo difieren.} Si las tasas varían mucho entre linajes (ramas largas \cite{fel}), UPGMA agrupa por distancia observada y no por ascendencia común. Ejemplo comprobado en los tests: cuarteto con árbol real $AB|CD$, ramas $A=C=5$, $B=D=1$ y arista interna 1 ($d_{AB}=d_{CD}=6$, $d_{AC}=11$, $d_{AD}=d_{BC}=7$, $d_{BD}=3$). NJ recupera $AB|CD$ con sus ramas exactas; UPGMA une antes $B$ y $D$ (la $d$ mínima) y devuelve $BD|AC$. Con matrices no aditivas o con ruido, NJ también puede cambiar de topología o dar ramas negativas. En COX1, con la matriz cerca de la ultrametricidad y de la aditividad, coinciden.
+
+\section{Limitaciones}
+\begin{itemize}
+\item \textbf{Un solo gen mitocondrial.} Es un único locus sin recombinación: su historia puede diferir de la de las especies, y con cinco taxones y un locus no se estima la incertidumbre (no se ha calculado soporte, p.\,ej. por \emph{bootstrap}). La topología obtenida concuerda con la filogenia aceptada de los hominoideos (Hs--Pt hermanos, Gg, Pp y Hl como linajes sucesivamente más antiguos; p.\,ej. \cite{perelman2011}), pero concordar no es demostrar.
+\item \textbf{Distancia $p$.} No corrige sustituciones múltiples. Con $p_{\max}=\cifraPmax$, la corrección de Jukes--Cantor \cite{jukes1969} da $\cifraDJC$ (+12\,\%), y el \cifraTercera\,\% de las diferencias (\cifraDifTercera{} de \cifraDifTotal) cae en terceras posiciones de codón, las más propensas a saturar. Con esa corrección la topología de NJ y de UPGMA no cambia, pero las longitudes de rama quedan infravaloradas; tampoco se distinguen transiciones de transversiones ni se usan las 18 columnas de inserción.
+\item \textbf{Longitudes no son tiempos.} Sin calibración fósil o de otro tipo no hay fechas de divergencia, y la hipótesis de reloj solo está comprobada de forma aproximada.
+\end{itemize}
+
+\section{Conclusiones}
+El NJ propio cumple las comprobaciones (matriz de solución conocida, \cifraNarboles{} árboles aditivos y \cifraNmatrices{} matrices ruidosas frente a Biopython, acuerdo hasta $\sim10^{-16}$) y para COX1 da el árbol sin raíz $((\mathrm{Hs},\mathrm{Pt}),\mathrm{Gg},(\mathrm{Pp},\mathrm{Hl}))$, idéntico en topología al UPGMA. Los métodos se diferencian en el orden de fusión ($Q$ frente a $d$ mínima), en el supuesto de reloj y en la raíz; con esta matriz, casi ultramétrica, el ajuste es equivalente y solo el cuarteto de ramas largas muestra cuándo UPGMA falla. Las conclusiones biológicas se limitan a un gen y a una distancia sin corregir.
+
+\clearpage
+\section{Software, autoría y referencias}\label{s:sw}
+\textbf{Código propio} (repositorio): \arch{neighbor_joining.py} (NJ, validación, registro, Newick), \arch{arboles.py} (Newick, biparticiones, enraizado, dibujo), \arch{verificar_y_comparar.py}, \arch{ejecutar_todo.py} y \arch{tests/}. \textbf{Código docente sin modificar:} \arch{material_docente/procesar_datos.py} y \arch{generar_animacion.py} (más sus GenBank y salidas). \textbf{Bibliotecas:} Python, NumPy \cite{numpy}, Matplotlib \cite{mpl}, Biopython \cite{biopython} (SeqIO, Align y Phylo en el código docente; \texttt{DistanceTreeConstructor.nj} solo como referencia), Pillow (código docente), pytest y, de forma opcional, SciPy (un test). Probado con Python 3.10 y 3.13, NumPy 2.2/2.5, Matplotlib 3.10/3.11 y Biopython 1.88. Repositorio con código y documentación: \expandafter\url\expandafter{\repourl}.
+
+\textbf{Reproducción.} \texttt{pip install -r requirements.txt}; \texttt{python ejecutar\_todo.py} (comprueba que los scripts docentes no han cambiado, los ejecuta, corre el NJ, la verificación y los tests, y compila este informe si hay \texttt{pdflatex}); o por separado, \texttt{python neighbor\_joining.py} y \texttt{python -m pytest}.
+
+\begingroup\footnotesize\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{nj} Saitou N., Nei M. (1987) The neighbor-joining method. \emph{Mol. Biol. Evol.} 4(4):406--425.
+\bibitem{sk} Studier J.A., Keppler K.J. (1988) A note on the neighbor-joining algorithm of Saitou and Nei. \emph{Mol. Biol. Evol.} 5(6):729--731.
+\bibitem{gs} Gascuel O., Steel M. (2006) Neighbor-joining revealed. \emph{Mol. Biol. Evol.} 23(11):1997--2000.
+\bibitem{sm} Sokal R.R., Michener C.D. (1958) A statistical method for evaluating systematic relationships. \emph{Univ. Kansas Sci. Bull.} 38:1409--1438.
+\bibitem{fel} Felsenstein J. (2004) \emph{Inferring Phylogenies}. Sinauer.
+\bibitem{jukes1969} Jukes T.H., Cantor C.R. (1969) Evolution of protein molecules. En: Munro H.N. (ed.) \emph{Mammalian Protein Metabolism}, Academic Press, pp.\,21--132.
+\bibitem{perelman2011} Perelman P. et al. (2011) A molecular phylogeny of living primates. \emph{PLoS Genet.} 7(3):e1001342.
+\bibitem{biopython} Cock P.J.A. et al. (2009) Biopython. \emph{Bioinformatics} 25(11):1422--1423.
+\bibitem{numpy} Harris C.R. et al. (2020) Array programming with NumPy. \emph{Nature} 585:357--362.
+\bibitem{mpl} Hunter J.D. (2007) Matplotlib: a 2D graphics environment. \emph{Comput. Sci. Eng.} 9(3):90--95.
+\bibitem{docente} Material docente: \emph{De las secuencias de ADN al árbol filogenético: cinco primates} (BIO-BIOTEC, bloque~II), \url{https://mltechdrawer.github.io/BIO-BIOTEC/bloque2_analisis_secuencias/teoria/filogenetica/}; y enunciado \emph{Práctica A: reconstrucción filogenética}.
+\end{thebibliography}
+\endgroup
+\end{document}

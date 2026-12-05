@@ -1,0 +1,5 @@
+nodo,Homo sapiens,Pan troglodytes,Gorilla gorilla,N1
+Homo sapiens,,-0.352464331,-0.329118028,-0.339818417
+Pan troglodytes,-0.352464331,,-0.339818417,-0.329118028
+Gorilla gorilla,-0.329118028,-0.339818417,,-0.352464332
+N1,-0.339818417,-0.329118028,-0.352464332,

@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+informe/*.aux
+informe/*.log
+informe/*.out
+informe/*.toc
+informe/*.synctex.gz
+informe/informe.pdf
+informe/p-*.png
