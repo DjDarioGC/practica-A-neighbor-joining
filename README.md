@@ -2,7 +2,7 @@
 
 **Asignatura:** Bioinformática · **Curso:** 2026–2027 · **Universidad:** ULPGC · **Grado:** Ciencia e Ingeniería de Datos
 **Estudiante:** Darío José Iglesias San José
-**Repositorio:** <https://github.com/DjDarioGC/bioinformatica-practica-A-neighbor-joining>
+**Repositorio:** <https://github.com/DjDarioGC/practica-A-neighbor-joining>
 
 Implementación **propia** de Neighbor-Joining (NJ), su verificación (matriz de solución conocida, árboles aditivos
 aleatorios y comparación con `DistanceTreeConstructor.nj` de Biopython) y su comparación con el UPGMA del código
